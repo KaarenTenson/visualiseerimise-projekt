@@ -1,0 +1,4 @@
+Andmed on saadud me enda api-lt: https://results.kaarentenson.win/api. Api annab info Dominions6 mängude kohta,
+mida mina ja mu sõbrad oleme mänginud. Andmed, mida API pakub on ise kogutud ning enda andmebaasis salvestatud.
+Dominions6 on strateegiamäng, milles iga mängija juhib oma rahvast ja jumalat, vallutab provintse ning sõdib teistega.
+Võidab see, kes kogub troonidelt esimesena piisavalt punkte võiu kui teised on alla andnud.

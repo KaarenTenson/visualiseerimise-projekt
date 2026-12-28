@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dominions 6 kroonika</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+  :root {
+    --page: #F3EAD7; --card: #FBF6EA; --ink: #2B2118; --faded: #6B5A48;
+    --line: #D8C9AC; --seal: #8C2F1B;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 "Source Sans 3", sans-serif; }
+  .page { max-width: 1100px; margin: 0 auto; padding: 32px 16px; display: grid; gap: 24px; }
+  .page > *, #content > * { min-width: 0; }
+  h1, h2 { font-family: Cinzel, serif; font-weight: 700; line-height: 1.25; margin: 0; }
+  h1 { font-size: 32px; overflow-wrap: anywhere; }
+  h2 { font-size: 20px; }
+  h3 { font-size: 16px; font-weight: 600; margin: 0; }
+  p { margin: 0; }
+  .note { color: var(--faded); font-size: 13px; }
+  .about { display: grid; gap: 8px; max-width: 760px; }
+  a { color: var(--seal); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 16px; }
+  #content { display: grid; gap: 24px; transition: opacity .15s; }
+  #content.loading { opacity: .5; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 16px; }
+  .controls label { display: grid; gap: 4px; font-size: 13px; color: var(--faded); max-width: 100%; }
+  select { font: inherit; font-size: 16px; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 8px; max-width: 100%; }
+  :focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .tile strong { display: block; font-size: 32px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; margin: 8px 0; }
+  .key { display: inline-block; width: 16px; height: 0; border-top: 2px solid; margin-right: 8px; vertical-align: middle; }
+  .chart { position: relative; }
+  svg { display: block; width: 100%; touch-action: pan-y; }
+  svg text { font: 13px "Source Sans 3", sans-serif; fill: var(--faded); }
+  .tip { position: absolute; top: 0; pointer-events: none; background: var(--card); border: 1px solid var(--faded); border-radius: 4px; padding: 8px; font-size: 13px; white-space: nowrap; z-index: 1; }
+
+  .nations { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; margin-top: 16px; }
+  .nations .card { min-width: 0; }
+
+  .scroll { overflow-x: auto; margin-top: 8px; }
+  .scroll.tall { max-height: 400px; overflow-y: auto; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { padding: 8px; border-bottom: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  th { font-weight: 600; font-size: 13px; color: var(--faded); }
+  th.text, td.text { text-align: left; }
+  button { font: inherit; color: var(--seal); background: var(--card); border: 1px solid var(--seal); border-radius: 4px; padding: 4px 8px; cursor: pointer; }
+  button[aria-pressed="true"] { color: var(--card); background: var(--seal); }
+  #player { display: grid; gap: 16px; margin-top: 16px; }
+  .swatch { display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; border-radius: 2px; }
+  .heat { table-layout: fixed; border-collapse: separate; border-spacing: 2px; }
+  .heat th, .heat td { border: 0; padding: 0; height: 32px; font-weight: 400; text-align: center; }
+  .heat thead th { height: 20px; }
+  .heat .who { width: 96px; position: sticky; left: 0; z-index: 1; background: var(--card); text-align: left; padding-right: 8px; }
+  .heat .median { width: 88px; text-align: right; color: var(--ink); font-size: 13px; }
+  .heat button { width: 100%; text-align: left; font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
+  .heat .cell { border-radius: 2px; position: relative; }
+  #heatCard, #orderControls { margin-top: 16px; }
+  #orderNote { margin-top: 8px; }
+  .heat .tree { width: 88px; padding-right: 8px; vertical-align: top; }
+  .empty { border: 1px solid var(--line) !important; }
+  .heat .cell:hover, .heat .cell:focus { outline: 2px solid var(--ink); outline-offset: 0; }
+  .hidden-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #player > * { min-width: 0; }
+  summary { cursor: pointer; color: var(--seal); margin-top: 8px; }
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <h1 id="title">Dominions 6 kroonika</h1>
+    <p id="subtitle" class="note"></p>
+  </header>
+  <section class="about">
+    <p>Dominions6 on strateegiamäng, milles iga mängija juhib oma rahvast ja jumalat, vallutab provintse ning sõdib teistega. Võidab see, kes kogub troonidelt esimesena piisavalt punkte või jääb alles, kui teised on alla andnud.</p>
+    <p class="note">Andmed on saadud minu enda <a href="https://results.kaarentenson.win/api">API-st</a>. API annab infot Dominions6 mängude kohta, mida mina ja mu sõbrad oleme mänginud. Andmed, mida API pakub, on ise kogutud ning enda andmebaasi salvestatud.</p>
+  </section>
+  <div class="controls">
+    <label>Mäng <select id="game"></select></label>
+    <label id="statLabel">Näitaja <select id="stat"></select></label>
+    <label id="highlightLabel" hidden>Tõsta esile <select id="highlight"></select></label>
+  </div>
+  <p id="message" class="card" role="status">Mängude laadimine…</p>
+  <div id="content" hidden>
+    <section id="tiles" class="tiles" aria-label="Põhinumbrid"></section>
+    <section class="card">
+      <h2 id="mainTitle"></h2>
+      <div id="legend" class="legend"></div>
+      <div id="mainChart" class="chart"></div>
+      <details>
+        <summary>Näita väärtusi käikude kaupa</summary>
+        <div class="scroll tall"><table id="turnTable"></table></div>
+      </details>
+    </section>
+    <section>
+      <h2>Rahvad</h2>
+      <p id="nationsNote" class="note"></p>
+      <div id="nations" class="nations"></div>
+    </section>
+    <section class="card">
+      <h2>Tulemused</h2>
+      <div class="scroll"><table id="standings"></table></div>
+    </section>
+  </div>
+  <section id="players" hidden>
+    <h2>Mängijad</h2>
+    <p class="note">Kui kaua mängijatel selles mängus iga käiguga aega läks. Üksikasjade nägemiseks vali mängija.</p>
+    <div class="controls" id="orderControls">
+      <label>Ridade järjestus <select id="order">
+        <option value="clusters">Sarnane rütm (klasterdatud)</option>
+        <option value="median">Kiireim tavaline käik</option>
+      </select></label>
+    </div>
+    <div class="card" id="heatCard">
+      <div id="heatLegend" class="legend"></div>
+      <div id="heatmap" class="chart"></div>
+      <p id="orderNote" class="note"></p>
+    </div>
+    <div id="player" aria-live="polite"></div>
+  </section>
+</main>
+<script src="dashboard.js"></script>
+</body>
+</html>
